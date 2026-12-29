@@ -38,7 +38,9 @@ jobs:
 
   e2e:
     name: playwright + axe
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest now resolves to ubuntu-26.04, where this repo's
+    # Playwright version can't install Chromium.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     needs: unit
     env:
