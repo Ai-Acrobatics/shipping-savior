@@ -9,6 +9,7 @@ import { VercelV0Chat } from "@/components/ui/v0-ai-chat";
 import { GlobeFlights } from "@/components/ui/cobe-globe-flights";
 import { LogoMarquee } from "@/components/marketing/LogoMarquee";
 import { CounterStrip } from "@/components/marketing/CounterStrip";
+import { ShippingJourney } from "@/components/marketing/ShippingJourney";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Ship,
@@ -187,6 +188,7 @@ export default function Home() {
   const [featureFade, setFeatureFade] = useState(true);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const dashboardRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
 
   // ─── Hero chat state (AI-8775 task 3) ──────────────────────────────
   const { data: session } = useSession();
@@ -279,7 +281,10 @@ export default function Home() {
   // Parallax + 3D dashboard tilt
   useEffect(() => {
     const handleScroll = () => {
-      setScrollY(window.scrollY);
+      // The original tools hero now follows the cinematic journey. Its
+      // decorative transforms must use local scroll, not journey distance.
+      const hero = heroRef.current?.getBoundingClientRect();
+      setScrollY(hero ? Math.max(0, Math.min(-hero.top, hero.height)) : 0);
       if (dashboardRef.current) {
         const rect = dashboardRef.current.getBoundingClientRect();
         const vh = window.innerHeight;
@@ -311,12 +316,15 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-white overflow-hidden text-navy-900">
+    <main className="min-h-screen bg-white overflow-x-clip text-navy-900">
       <Header />
+      <ShippingJourney />
 
       {/* ══════════════════ HERO ══════════════════ */}
       <section
-        className={`relative min-h-screen flex items-center justify-center overflow-hidden transition-all duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        id="shipping-tools"
+        ref={heroRef}
+        className={`relative scroll-mt-20 min-h-screen flex items-center justify-center overflow-hidden transition-all duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isLoaded ? "scale-100 opacity-100" : "scale-[1.02] opacity-0"
         }`}
       >
@@ -377,7 +385,7 @@ export default function Home() {
           </motion.div>
 
           {/* Headline with dynamic word + char reveal */}
-          <motion.h1
+          <motion.h2
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.7 }}
@@ -387,7 +395,7 @@ export default function Home() {
             <span className="inline-block bg-gradient-to-br from-ocean-600 via-ocean-500 to-cyan-400 bg-clip-text text-transparent">
               {dynamicWords[dynamicWordIndex]}
             </span>
-          </motion.h1>
+          </motion.h2>
 
           {/* Subhead */}
           <motion.p
